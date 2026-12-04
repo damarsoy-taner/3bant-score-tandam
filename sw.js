@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bilardo-scoreboard-v16';
+const CACHE_NAME = 'bilardo-scoreboard-v17';
 const ASSETS = [
     './',
     './index.html',

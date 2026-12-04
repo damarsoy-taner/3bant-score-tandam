@@ -1527,3 +1527,53 @@ function exportLeagueCSV() {
         setStatsStatus('CSV hazır; aşağıdaki kutudan kopyalayabilirsiniz.');
     }
 }
+
+function isFullscreenActive() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function updateFullscreenBtn() {
+    const btn = document.getElementById('btn-fullscreen');
+    if (!btn) return;
+    const docEl = document.documentElement;
+    const supported = !!(docEl && (docEl.requestFullscreen || docEl.webkitRequestFullscreen));
+    if (!supported) {
+        btn.style.display = 'none';
+        return;
+    }
+    if (isFullscreenActive()) {
+        btn.innerText = '🗗';
+        btn.style.color = '#00ff00';
+    } else {
+        btn.innerText = '⛶';
+        btn.style.color = '';
+    }
+}
+function toggleFullscreen(e) {
+    if (!guardTouchEvent(e)) return;
+    const docEl = document.documentElement;
+    if (!docEl || (!docEl.requestFullscreen && !docEl.webkitRequestFullscreen)) {
+        updateFullscreenBtn();
+        return;
+    }
+    try {
+        if (isFullscreenActive()) {
+            if (document.exitFullscreen) {
+                const p = document.exitFullscreen();
+                if (p && typeof p.catch === 'function') p.catch(function() {});
+            } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            }
+        } else {
+            if (docEl.requestFullscreen) {
+                const p = docEl.requestFullscreen();
+                if (p && typeof p.catch === 'function') p.catch(function() {});
+            } else if (docEl.webkitRequestFullscreen) {
+                docEl.webkitRequestFullscreen();
+            }
+        }
+    } catch (err) {}
+    setTimeout(updateFullscreenBtn, 100);
+}
+document.addEventListener('fullscreenchange', updateFullscreenBtn);
+document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
+updateFullscreenBtn();
